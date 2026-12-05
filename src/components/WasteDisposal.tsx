@@ -1,78 +1,38 @@
-import React, { useState, useEffect } from "react";
-import calculateDifferencesInDays from "./utils/CalculateDifferenceInDays";
 import styles from "./styling/WasteDisposal.module.scss";
-import { format } from "date-fns";
-import { pl } from "date-fns/locale";
-import schedule from "../data/schedule";
-import SelectCity from "./SelectCity/SelectCity";
-import WasteDisposalModal from "./WasteDisposalModal/WasteDisposalModal";
 
-interface WasteCollection {
-  city: string;
-  wasteType: string;
-  date: Date;
-  differenceInDays: number;
-}
+const ALBA_SCHEDULE_URL =
+  "https://www.alba.com.pl/odbior_odpadow_wywoz_smieci/katy_wroclawskie";
 
-const WasteDisposal: React.FC = () => {
-  const [upcomingWasteCollections, setUpcomingWasteCollections] = useState<
-    WasteCollection[]
-  >([]);
-  const DEFAULT_CITY = "Wybierz Miasto";
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedCity, setSelectedCity] = useState<string>(DEFAULT_CITY);
-  const [cities, setCities] = useState<string[]>([]);
-
-  const toggleModal = () => {
-    setIsModalOpen(!isModalOpen);
-  };
-
-  const currentMonth = format(new Date(), "MMMM", { locale: pl }).toLowerCase();
-
-  useEffect(() => {
-    setCities(Object.keys(schedule));
-  }, []);
-
-  useEffect(() => {
-    const now = new Date();
-    const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-    const nextMonthName = format(nextMonth, "MMMM", {
-      locale: pl,
-    }).toLowerCase();
-
-    let filteredData = calculateDifferencesInDays().filter(
-      ({ city, date }) =>
-        city === selectedCity &&
-        (format(date, "MMMM", { locale: pl }).toLowerCase() === currentMonth ||
-          format(date, "MMMM", { locale: pl }).toLowerCase() === nextMonthName)
-    );
-    filteredData.sort((a, b) => a.differenceInDays - b.differenceInDays);
-    setUpcomingWasteCollections(filteredData);
-  }, [currentMonth, selectedCity]);
-
-  return (
-    <>
-      <div className={styles.img}>
-        <div className={styles.centerContainer} data-testid="modal">
-          <SelectCity
-            cities={cities}
-            selectedCity={selectedCity}
-            onCityChange={(city) => {
-              setSelectedCity(city);
-              if (city !== DEFAULT_CITY) {
-                toggleModal();
-              }
-            }}
-          />
-        </div>
-      </div>
-      <WasteDisposalModal
-        isOpen={isModalOpen}
-        onClose={toggleModal}
-        wasteCollections={upcomingWasteCollections}
-      />
-    </>
-  );
-};
+const WasteDisposal = () => (
+  <div className={styles.img}>
+    <main className={styles.centerContainer}>
+      <section
+        aria-labelledby="schedule-heading"
+        style={{
+          maxWidth: "32rem",
+          margin: "1rem",
+          padding: "1.5rem",
+          backgroundColor: "#fff",
+          color: "#17212b",
+          borderRadius: "0.75rem",
+          lineHeight: 1.5,
+        }}
+      >
+        <h1 id="schedule-heading">Harmonogram odbioru odpadów</h1>
+        <p style={{ margin: "0.75rem 0" }}>
+          Aktualne terminy dla Pietrzykowic, Smolca i pozostałych miejscowości
+          w gminie Kąty Wrocławskie znajdziesz na stronie ALBA.
+          Wybierz rok, rodzaj odpadów i typ zabudowy.
+        </p>
+        <a
+          href={ALBA_SCHEDULE_URL}
+          style={{ display: "inline-block", padding: "0.625rem 0", color: "#0645ad" }}
+        >
+          Sprawdź oficjalne harmonogramy ALBA
+        </a>
+      </section>
+    </main>
+  </div>
+);
 
 export default WasteDisposal;
